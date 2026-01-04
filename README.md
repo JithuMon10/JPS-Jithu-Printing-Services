@@ -1,105 +1,75 @@
-<div align="center">
-
 # 📱 JPS Studio
-### Jithu Printer Service Manager
+### Jithu Printer Service Manager – Smart, Secure & Offline-First
 
-**A modern, offline-first Android application designed to streamline printing order management.**
+<p align="center">
+  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=24&pause=1000&color=00FFCC&center=true&vCenter=true&width=500&lines=Efficient+Order+Tracking;Secure+PIN+Protected+Data;Modern+Jetpack+Compose+UI;100%25+Offline+Functionality" alt="Animated Typing" />
+</p>
 
-![Kotlin](https://img.shields.io/badge/Kotlin-1.9.0-purple?style=for-the-badge&logo=kotlin)
-![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?style=for-the-badge&logo=android)
-![Platform](https://img.shields.io/badge/Platform-Android-green?style=for-the-badge&logo=android)
-![License](https://img.shields.io/badge/License-Personal-orange?style=for-the-badge)
-
-</div>
+<p align="center">
+  <img src="https://img.shields.io/badge/Kotlin-1.9.0-purple?style=for-the-badge&logo=kotlin&logoColor=white" />
+  <img src="https://img.shields.io/badge/Android-Jetpack%20Compose-4285F4?style=for-the-badge&logo=android&logoColor=white" />
+  <img src="https://img.shields.io/badge/Security-PIN%20Lock-red?style=for-the-badge&logo=google-authenticator&logoColor=white" />
+</p>
 
 ---
 
 ## 📖 Overview
+**JPS Studio** is a professional productivity tool built for small printing businesses, freelance shops, and college print centers. It replaces manual logbooks with a sleek digital dashboard to track orders, payments, and deadlines with precision.
 
-**JPS Studio** is a single-user productivity tool built for small printing businesses, freelance printing services, and college print shops. It replaces manual logbooks with a sleek, digital dashboard to track orders, payments, and completion statuses.
-
-Built entirely with **Kotlin** and **Jetpack Compose**, the app focuses on a clean UI, smooth animations, and secure local data handling.
-
+Built entirely with **Kotlin** and **Jetpack Compose**, the app delivers a modern UI with smooth animations and robust local data handling.
 
 ---
 
 ## ✨ Key Features
 
-### 📋 Order Management
-- **Smart Entry:** Add new printing orders with comprehensive details.
-- **Auto-Timestamp:** Automatically records the order creation date & time.
-- **Due Dates:** Built-in calendar picker for setting deadlines.
+### 📋 Intelligent Order Management
+* **Smart Entry:** Comprehensive order details with auto-timestamps.
+* **Auto-Sorting:** Newest orders stay at the top; completed orders move to the bottom.
+* **Due Dates:** Integrated calendar picker for precise deadline management.
 
-### 🧠 Intelligent Status Tracking
-The app uses a smart visual system to track the lifecycle of an order:
-- 🔴 **Pending:** Order received, work not started.
-- 🟡 **Amount Received:** Payment made, work pending.
-- 🟠 **Unpaid Completed:** Work done, payment pending.
-- 🟢 **Fully Completed:** Work done and payment settled.
+### 🧠 Smart Lifecycle Tracking
+The app uses a color-coded visual system to track every order:
+* 🔴 **Pending:** Work not started.
+* 🟡 **Paid Pending:** Payment received, work in progress.
+* 🟠 **Unpaid Completed:** Work finished, payment pending.
+* 🟢 **Fully Settled:** Order complete and payment verified.
 
-### ⚙️ Productivity & UX
-- **Auto-Sorting:** Newest orders appear at the top; completed orders move to the bottom.
-- **Smart Search:** Compact, icon-based search to find orders instantly.
-- **Theme Persistence:** Remembers your preference for **Light** or **Dark** mode.
-- **Offline First:** No internet required; runs safely in the background.
-
-### 🔐 Security
-- **PIN Protection:** Dashboard is secured via a **6-digit PIN**.
-- **Local Privacy:** All data is stored locally on the device. No cloud sync, no third-party access.
+### 🔐 Security & Privacy (Cyber Security Focus)
+* **6-Digit PIN Protection:** Dashboard access is restricted via a secure local PIN.
+* **Privacy by Design:** 100% Offline. All data stays on your device—no cloud sync, no tracking, no third-party access.
+* **Encrypted Local Storage:** Uses secure local persistence (Room/DataStore) to protect business data.
 
 ---
 
 ## 🛠 Tech Stack
-
-* **Language:** [Kotlin](https://kotlinlang.org/)
-* **UI Framework:** [Jetpack Compose](https://developer.android.com/jetpack/compose) (Material Design 3)
-* **Architecture:** MVVM / Single-User Local Storage
-* **Navigation:** Jetpack Navigation Compose
-* **Data Persistence:** Local Storage (Room/DataStore)
+| Layer | Technologies |
+| :--- | :--- |
+| **Language** | Kotlin 1.9.x |
+| **UI Framework** | Jetpack Compose (Material Design 3) |
+| **Architecture** | MVVM (Model-View-ViewModel) |
+| **Storage** | Room Database / DataStore (Offline-First) |
+| **Navigation** | Jetpack Navigation Compose |
 
 ---
 
 ## 🎨 UI Highlights
-
-* **Gradient Cards:** Visually distinct order cards for better readability.
-* **Compact Top Bar:** Minimalist design with centered app branding.
-* **Visual Feedback:** Color-coded states for instant status recognition.
-* **Animations:** Smooth transitions and floating action button effects.
-
----
-
-## 📌 Use Cases
-
-This project is ideal for:
-1.  **College Printing Shops:** Managing student project prints.
-2.  **Freelancers:** Tracking client orders and payments.
-3.  **Personal Business:** A digital replacement for paper logbooks.
+* **Gradient Visuals:** Distinctive order cards for immediate readability.
+* **Dark Mode Ready:** Seamless switching with persistent theme memory.
+* **Responsive Layout:** Optimized for both standard and high-resolution Android screens.
+* **Fluid Motion:** Smooth transitions and floating action button effects.
 
 ---
 
-## 👤 Developer
-
-**Jithu (Jithendra V Anand)**
-*Creator of JPS Studio*
-
-> "Building efficient tools for everyday problems."
+## 🚀 Use Cases
+1. **College Print Shops:** Managing student projects and high-volume daily tasks.
+2. **Freelance Services:** Tracking client balances and specialized print orders.
+3. **Local Businesses:** A secure digital replacement for physical order books.
 
 ---
 
-## 📄 License & Usage
+## 🤝 Connect
+**Jithendra V Anand** *Lead Developer & Security Enthusiast* [LinkedIn](https://www.linkedin.com/in/jithu2006/) | [GitHub](https://github.com/JithuMon10)
 
-**Current Status:** Personal & Educational Use Only.
-
-This project is open for viewing for educational purposes. Commercial use, redistribution, or modification of the source code requires explicit permission from the author.
-
----
-
-## ⭐ Support
-
-If you find this project interesting or useful:
-* ⭐ **Star this repository** to show your support!
-* 🐞 **Report Bugs** via the Issues tab.
-* 🛠 **Suggest Improvements** to help make JPS Studio better.
-
-**Thank you for visiting JPS Studio! 🚀**
-
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=JithuMon10&label=PROJECT%20VIEWS&color=00FFCC&style=flat" alt="Views" />
+</p>
