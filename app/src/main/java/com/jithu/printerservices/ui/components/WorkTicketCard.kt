@@ -31,178 +31,185 @@ fun WorkTicketCard(
     // 1. Status Logic
     val isPaid = order.paidAmount >= order.amount
     val isPendingWork = !order.completed
-    val needsAttention = isPendingWork || !isPaid
-    
     val currentDue = order.amount - order.paidAmount
 
     // 2. Colors & Styles
-    val cardBg = ShopSurface
-    val accentColor = ShopPrimary
+    // Slight emphasis for active cards (Tinted background) vs Clean white for others
+    val cardBg = if (isPendingWork) ShopPrimary.copy(alpha = 0.05f) else ShopSurface
     
     Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp),
-        shape = RoundedCornerShape(8.dp), // Slightly sharper as per modern look
+        shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = cardBg),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        // No border, relying on shadow and left accent
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isPendingWork) 3.dp else 1.dp)
+        // Removed awkward left border as per feedback
     ) {
-        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-            // Left Accent Strip
-            if (needsAttention) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .width(4.dp)
-                        .background(accentColor)
-                )
-            } else {
-                Spacer(modifier = Modifier.width(4.dp)) // Maintain alignment
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(16.dp)
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth()
+        ) {
+            // -- Header: Name + Done Status --
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
             ) {
-                // -- Header: Name + Done Status --
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = order.customer,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            ),
-                            color = ShopTextPrimary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        // Job Details
-                        val details = buildString {
-                            if (order.fileName != null) append("${order.fileName} • ")
-                            append("${order.quantity} copies")
-                            if (order.description != null) append(" • ${order.description}")
-                        }
-                        Text(
-                            text = details,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ShopTextSecondary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = order.customer,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp
+                        ),
+                        color = ShopTextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    
+                    // Job Details (Spiral, Double-sided, etc.)
+                    val details = buildString {
+                        if (order.fileName != null) append("${order.fileName} • ")
+                        append("${order.quantity} copies")
+                        if (order.doubleSided) append(" • 2-Sided") else append(" • 1-Sided")
+                        if (order.spiral) append(" • Spiral")
+                        if (order.description != null && order.description.isNotBlank()) append(" • ${order.description}")
                     }
                     
-                    if (!isPendingWork) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                tint = ShopTextSecondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Done",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = ShopTextSecondary
-                            )
-                        }
-                    }
+                    Text(
+                        text = details,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ShopTextSecondary,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // -- Financials --
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (isPaid) {
-                        Text(
-                            text = "₹${order.amount.toInt()}",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = ShopTextSecondary.copy(alpha = 0.7f) // Muted if settled
-                            )
+                
+                if (!isPendingWork) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            tint = ShopTextSecondary,
+                            modifier = Modifier.size(16.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "settled",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ShopTextSecondary.copy(alpha = 0.7f)
-                        )
-                    } else {
-                        // Big Due Amount
-                        Text(
-                            text = "₹${currentDue.toInt()}",
-                            style = MaterialTheme.typography.headlineSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = ShopTextPrimary
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "remaining",
-                            style = MaterialTheme.typography.bodyMedium,
+                            text = "Done",
+                            style = MaterialTheme.typography.labelMedium,
                             color = ShopTextSecondary
                         )
                     }
                 }
-                
-                // Paid vs Total Subtext
-                if (!isPaid) {
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // -- Financials --
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isPaid) {
                     Text(
-                        text = "₹${order.paidAmount.toInt()} paid of ₹${order.amount.toInt()}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ShopTextSecondary,
-                        modifier = Modifier.padding(top = 2.dp)
+                        text = "₹${order.amount.toInt()}",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = ShopTextSecondary.copy(alpha = 0.7f)
+                        )
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    // Logic: If work is pending, say "received" instead of "settled"
+                    val statusText = if (isPendingWork) "received" else "settled"
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ShopTextSecondary.copy(alpha = 0.7f)
+                    )
+                } else {
+                    // Big Due Amount
+                    Text(
+                        text = "₹${currentDue.toInt()}",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = ShopTextPrimary
+                        )
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "remaining",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ShopTextSecondary
                     )
                 }
+            }
+            
+            // Paid vs Total Subtext
+            if (!isPaid) {
+                Text(
+                    text = "₹${order.paidAmount.toInt()} paid of ₹${order.amount.toInt()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ShopTextSecondary,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
 
-                Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-                // -- Actions --
+            // -- Actions --
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 if (isPendingWork) {
-                    // Active Work: [ Mark Complete (Dark) ] [ Edit (Outline) ]
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    // 1. Mark Complete (Primary)
+                    Button(
+                        onClick = onToggleComplete,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(44.dp),
+                        shape = RoundedCornerShape(6.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ShopTextPrimary, // Dark Navy
+                            contentColor = Color.White
+                        )
                     ) {
-                        Button(
-                            onClick = onToggleComplete,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp),
-                            shape = RoundedCornerShape(6.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = ShopTextPrimary, // Dark Navy
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = "Mark Complete")
-                        }
+                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = "Mark Complete")
+                    }
 
+                    // 2. Quick Payment (Rupee Icon) - Button alongside
+                    if (!isPaid) {
                         OutlinedIconButton(
-                            onClick = onEdit,
-                            modifier = Modifier
-                                .size(44.dp),
+                            onClick = onAddPayment,
+                            modifier = Modifier.size(44.dp),
                             shape = RoundedCornerShape(6.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, ShopDivider)
                         ) {
-                            Icon(
-                                Icons.Default.Edit,
-                                contentDescription = "Edit",
-                                tint = ShopTextSecondary,
-                                modifier = Modifier.size(20.dp)
+                            Text(
+                                text = "₹",
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = ShopTextPrimary
                             )
                         }
                     }
+
+                    // 3. Edit (Pen Icon)
+                    OutlinedIconButton(
+                        onClick = onEdit,
+                        modifier = Modifier.size(44.dp),
+                        shape = RoundedCornerShape(6.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, ShopDivider)
+                        // Make edit button slightly more subtle if needed, but standard is fine
+                    ) {
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = "Edit",
+                            tint = ShopTextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 } else {
-                    // Completed Work
+                    // Completed Work Actions
                     Column(modifier = Modifier.fillMaxWidth()) {
                         // Payment Action (if needed)
                         if (!isPaid) {
@@ -217,9 +224,7 @@ fun WorkTicketCard(
                                     contentColor = ShopTextPrimary
                                 )
                             ) {
-                                Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Record Payment")
+                                Text("Record Payment", fontWeight = FontWeight.SemiBold)
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                         }

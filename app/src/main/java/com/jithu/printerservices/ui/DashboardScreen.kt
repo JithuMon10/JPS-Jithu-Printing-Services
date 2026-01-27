@@ -42,6 +42,17 @@ fun DashboardScreen(
             .fillMaxSize()
             .verticalScroll(scrollState)
     ) {
+        // App Header
+        Text(
+            text = "JPS",
+            style = androidx.compose.ui.text.TextStyle(
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = ShopTextPrimary
+            ),
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
+
         // Revenue Summary
         RevenueCardsRow(
             monthRevenue = monthRevenue,
