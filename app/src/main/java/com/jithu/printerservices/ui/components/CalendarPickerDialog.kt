@@ -199,7 +199,7 @@ fun CalendarPickerDialog(
                                                     Modifier
                                                         .background(
                                                             brush = Brush.linearGradient(
-                                                                colors = listOf(GradientSoftBlue, GradientSoftLavender)
+                                                                colors = GradientSoftBlue
                                                             ),
                                                             shape = CircleShape
                                                         )

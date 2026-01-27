@@ -1,6 +1,11 @@
 package com.jithu.printerservices
 
 import android.os.Bundle
+import com.jithu.printerservices.data.AppDatabase
+import com.jithu.printerservices.data.AppOrder
+import com.jithu.printerservices.data.PinConfig
+import com.jithu.printerservices.data.OrderDao
+import com.jithu.printerservices.data.PinDao
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -81,72 +86,27 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.*
+import androidx.compose.animation.core.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
 import kotlinx.coroutines.launch
+import com.jithu.printerservices.ui.theme.AccentPrimary
+import com.jithu.printerservices.ui.theme.SurfaceBackground
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.jithu.printerservices.ui.theme.AccentPrimary
+import com.jithu.printerservices.ui.theme.SurfaceBackground
 
 private const val DASHBOARD_PIN = "407345"
 
-// Entities & Data Layer
-@Entity
-data class AppOrder(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val customer: String,
-    val fileName: String?,
-    val description: String?,
-    val quantity: Int,
-    val amount: Double,
-    val doubleSided: Boolean = true,
-    val spiral: Boolean,
-    val dueDate: String,
-    val addedTime: String,
-    val amountReceived: Boolean = false,
-    val completed: Boolean = false
-)
 
-@Entity
-data class PinConfig(
-    @PrimaryKey val id: Int = 1,
-    val hash: String // hashed PIN
-)
 
-@Dao
-interface OrderDao {
-    @Query("SELECT * FROM AppOrder ORDER BY dueDate ASC")
-    suspend fun getAll(): List<AppOrder>
-    @Insert suspend fun insert(order: AppOrder)
-    @Update suspend fun update(order: AppOrder)
-    @Delete suspend fun delete(order: AppOrder)
-    // ...search/sort queries to come...
-}
-
-@Dao
-interface PinDao {
-    @Query("SELECT * FROM PinConfig WHERE id=1")
-    suspend fun getPin(): PinConfig?
-    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun setPin(pin: PinConfig)
-}
-
-@Database(entities = [AppOrder::class, PinConfig::class], version = 2, exportSchema = false)
-abstract class AppDatabase : RoomDatabase() {
-    abstract fun orderDao(): OrderDao
-    abstract fun pinDao(): PinDao
-}
-
-// PIN UI
-@Composable
-fun PinScreen(onPinSuccess: () -> Unit, db: AppDatabase) {
-    // TODO: Implement PIN set/unlock
-    Text("[PIN screen placeholder]")
-}
-
-// Home/Dashboard UI
-@Composable
-fun HomeScreen() {
-    Text("[Home/Dashboard placeholder]")
-}
+// PIN UI and Home UI placeholders removed - using imported versions
 
 class MainActivity : ComponentActivity() {
     private lateinit var db: AppDatabase
@@ -171,7 +131,12 @@ class MainActivity : ComponentActivity() {
             workRequest
         )
         db = Room.databaseBuilder(applicationContext, AppDatabase::class.java, "jvs-db")
-            .fallbackToDestructiveMigration()
+            .addMigrations(
+                // Migration from version 1 to 2: No schema changes, just version bump
+                androidx.room.migration.Migration(1, 2) {
+                    // No changes needed - schema is identical
+                }
+            )
             .build()
         setContent {
             MainContent(db)
@@ -290,9 +255,14 @@ fun MainContent(db: AppDatabase) {
         }
     }
 
-    JPSTheme(darkTheme = false) {
-        val gradientBackground = remember {
-            Brush.linearGradient(colors = listOf(GradientSoftBlue, GradientSoftLavender))
+        JPSTheme(darkTheme = false) {
+        val backgroundBrush = remember {
+            Brush.verticalGradient(
+                colors = listOf(
+                    SurfaceBackground,
+                    SurfaceBackground.copy(alpha = 0.95f)
+                )
+            )
         }
 
         BackHandler(enabled = editingOrder != null) {
@@ -306,7 +276,7 @@ fun MainContent(db: AppDatabase) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(brush = gradientBackground)
+                .background(brush = backgroundBrush)
         ) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
@@ -396,7 +366,8 @@ fun MainContent(db: AppDatabase) {
                                     onEditOrder = { onEditOrder(it) },
                                     onDeleteOrder = { onDeleteOrder(it) },
                                     searchQuery = searchQuery,
-                                    onSearchQueryChange = { searchQuery = it }
+                                    onSearchQueryChange = { searchQuery = it },
+                                    onRefresh = { refreshOrders() }
                                 )
                             }
 
@@ -436,17 +407,35 @@ fun MainContent(db: AppDatabase) {
 fun AnimatedFAB(onClick: () -> Unit) {
     var pressed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.88f else 1f, // Slightly smaller scale
+    
+    // Breathing animation (scale 1.0 → 1.05, 2s infinite)
+    val infiniteTransition = rememberInfiniteTransition(label = "fabBreathing")
+    val breathingScale by infiniteTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.05f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 2000,
+                easing = FastOutSlowInEasing
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "breathing"
+    )
+    
+    // Press animation
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.9f else 1.1f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessLow
         ),
-        label = "fabScale"
+        label = "pressScale"
     )
+    
     val iconRotation by animateFloatAsState(
-        targetValue = if (pressed) 45f else 0f,
-        animationSpec = tween(durationMillis = 220),
+        targetValue = if (pressed) 90f else 0f,
+        animationSpec = tween(durationMillis = 200),
         label = "fabRotation"
     )
 
@@ -455,25 +444,29 @@ fun AnimatedFAB(onClick: () -> Unit) {
             pressed = true
             onClick()
             scope.launch {
-                kotlinx.coroutines.delay(220)
+                kotlinx.coroutines.delay(200)
                 pressed = false
             }
         },
-        modifier = Modifier.scale(scale),
+        modifier = Modifier
+            .scale(breathingScale * pressScale)
+            .semantics {
+                contentDescription = "Add new order"
+            },
         shape = CircleShape,
-        containerColor = MaterialTheme.colorScheme.primary,
+        containerColor = AccentPrimary,
         contentColor = Color.White,
         elevation = FloatingActionButtonDefaults.elevation(
-            defaultElevation = 8.dp, // Reduced elevation
+            defaultElevation = 8.dp,
             pressedElevation = 4.dp
         )
     ) {
         Icon(
             Icons.Default.Add,
-            contentDescription = "Add order",
+            contentDescription = null,
             modifier = Modifier
                 .graphicsLayer { rotationZ = iconRotation }
-                .size(20.dp) // Slightly smaller icon
+                .size(24.dp)
         )
     }
 }

@@ -51,14 +51,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jithu.printerservices.AppOrder
+import com.jithu.printerservices.data.AppOrder
 import com.jithu.printerservices.ui.theme.GradientSoftBlue
 import com.jithu.printerservices.ui.theme.GradientSoftLavender
-import com.jithu.printerservices.ui.theme.PrimaryAccent
-import com.jithu.printerservices.ui.theme.TextMuted
+import com.jithu.printerservices.ui.theme.AccentPrimary as PrimaryAccent
+import com.jithu.printerservices.ui.theme.TextTertiary
 import com.jithu.printerservices.ui.theme.TextPrimary
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.rememberDatePickerState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -134,7 +137,7 @@ fun OrderEditBottomSheet(
                         .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
                         .background(
                             brush = Brush.linearGradient(
-                                colors = listOf(GradientSoftBlue, GradientSoftLavender)
+                                colors = GradientSoftBlue
                             )
                         )
                 )
@@ -160,7 +163,7 @@ fun OrderEditBottomSheet(
                     Text(
                         text = "Enter order details and scheduling information.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextMuted
+                        color = TextTertiary
                     )
                 }
             }
@@ -267,7 +270,7 @@ fun OrderEditBottomSheet(
                         Text(
                             text = "Spiral binding",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = TextMuted,
+                            color = TextTertiary,
                             modifier = Modifier.weight(1f)
                         )
                         Switch(
@@ -363,18 +366,32 @@ fun OrderEditBottomSheet(
     }
 
     // Calendar picker dialog
-    CalendarPickerDialog(
-        visible = showCalendarDialog,
-        initialDate = initialDate,
-        onDateSelected = { date ->
-            // Store as ISO date (YYYY-MM-DD)
-            dueDate = date.format(DateTimeFormatter.ISO_DATE)
-            showCalendarDialog = false
-        },
-        onDismiss = {
-            showCalendarDialog = false
+    if (showCalendarDialog) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = initialDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        )
+        DatePickerDialog(
+            onDismissRequest = { showCalendarDialog = false },
+            confirmButton = {
+                Button(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val date = java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                        dueDate = date.format(DateTimeFormatter.ISO_DATE)
+                    }
+                    showCalendarDialog = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                Button(onClick = { showCalendarDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
         }
-    )
+    }
 }
 
 @Composable
@@ -411,7 +428,7 @@ private fun PrintTypeChip(selected: Boolean, label: String, onClick: () -> Unit)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (selected) PrimaryAccent else TextMuted
+                color = if (selected) PrimaryAccent else TextTertiary
             )
         }
     }

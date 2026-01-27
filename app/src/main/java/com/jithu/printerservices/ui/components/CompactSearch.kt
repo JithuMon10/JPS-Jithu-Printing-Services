@@ -19,6 +19,12 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 
 @Composable
 fun CompactSearchBar(
@@ -80,67 +86,98 @@ fun CompactSearchBar(
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (expanded) {
-                    // Expanded state with text field
-                    TextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        placeholder = {
-                            Text(
-                                text = placeholder,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                fontSize = 16.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                AnimatedContent(
+                    targetState = expanded,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(200)) + slideInHorizontally(
+                            initialOffsetX = { it },
+                            animationSpec = tween(300, easing = FastOutSlowInEasing)
+                        ) togetherWith fadeOut(animationSpec = tween(200)) + slideOutHorizontally(
+                            targetOffsetX = { -it },
+                            animationSpec = tween(300, easing = FastOutSlowInEasing)
+                        )
+                    },
+                    label = "searchTransition"
+                ) { isExpanded ->
+                    if (isExpanded) {
+                        // Expanded state with text field
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextField(
+                                value = query,
+                                onValueChange = onQueryChange,
+                                placeholder = {
+                                    Text(
+                                        text = placeholder,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                        fontSize = 16.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                singleLine = true,
+                                colors = TextFieldDefaults.colors(
+                                    focusedIndicatorColor = Color.Transparent,
+                                    unfocusedIndicatorColor = Color.Transparent,
+                                    disabledIndicatorColor = Color.Transparent,
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    cursorColor = MaterialTheme.colorScheme.primary
+                                ),
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                    fontSize = 16.sp
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .semantics {
+                                        contentDescription = "Search orders"
+                                    }
                             )
-                        },
-                        singleLine = true,
-                        colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                            disabledIndicatorColor = Color.Transparent,
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            cursorColor = MaterialTheme.colorScheme.primary
-                        ),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 16.sp
-                        ),
-                        modifier = Modifier.weight(1f)
-                    )
-                    
-                    Spacer(modifier = Modifier.width(8.dp))
-                    
-                    // Clear button
-                    IconButton(
-                        onClick = {
-                            if (query.isNotEmpty()) {
-                                onClear()
-                            } else {
-                                onExpandedChange(false)
+                            
+                            Spacer(modifier = Modifier.width(8.dp))
+                            
+                            // Clear button - ensure 48dp touch target
+                            IconButton(
+                                onClick = {
+                                    if (query.isNotEmpty()) {
+                                        onClear()
+                                    } else {
+                                        onExpandedChange(false)
+                                    }
+                                },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .semantics {
+                                        contentDescription = if (query.isNotEmpty()) "Clear search" else "Close search"
+                                    }
+                            ) {
+                                Icon(
+                                    imageVector = if (query.isNotEmpty()) Icons.Default.Close else Icons.Default.Search,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
-                        },
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (query.isNotEmpty()) Icons.Default.Close else Icons.Default.Search,
-                            contentDescription = if (query.isNotEmpty()) "Clear" else "Search",
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                } else {
-                    // Collapsed state - just search icon
-                    IconButton(
-                        onClick = { onExpandedChange(true) },
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = "Search",
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                            modifier = Modifier.size(20.dp)
-                        )
+                        }
+                    } else {
+                        // Collapsed state - just search icon - ensure 48dp touch target
+                        IconButton(
+                            onClick = { onExpandedChange(true) },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .semantics {
+                                    contentDescription = "Open search"
+                                }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
