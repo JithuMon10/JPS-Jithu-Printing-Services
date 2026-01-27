@@ -51,7 +51,7 @@ fun OrderListScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(ShopBackground)) {
         LazyColumn(
-            contentPadding = PaddingValues(top = 16.dp, start = 16.dp, end = 16.dp, bottom = 88.dp),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. Active / Attention Needed

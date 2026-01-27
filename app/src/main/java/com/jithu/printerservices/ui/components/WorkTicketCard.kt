@@ -34,8 +34,7 @@ fun WorkTicketCard(
     val currentDue = order.amount - order.paidAmount
 
     // 2. Colors & Styles
-    // Slight emphasis for active cards (Tinted background) vs Clean white for others
-    val cardBg = if (isPendingWork) ShopPrimary.copy(alpha = 0.05f) else ShopSurface
+    val cardBg = ShopSurface
     
     Card(
         modifier = modifier
@@ -43,7 +42,7 @@ fun WorkTicketCard(
             .padding(vertical = 6.dp),
         shape = RoundedCornerShape(8.dp),
         colors = CardDefaults.cardColors(containerColor = cardBg),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isPendingWork) 3.dp else 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         // Removed awkward left border as per feedback
     ) {
         Column(
@@ -117,10 +116,8 @@ fun WorkTicketCard(
                         )
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    // Logic: If work is pending, say "received" instead of "settled"
-                    val statusText = if (isPendingWork) "received" else "settled"
                     Text(
-                        text = statusText,
+                        text = "settled",
                         style = MaterialTheme.typography.bodyMedium,
                         color = ShopTextSecondary.copy(alpha = 0.7f)
                     )
@@ -199,7 +196,6 @@ fun WorkTicketCard(
                         modifier = Modifier.size(44.dp),
                         shape = RoundedCornerShape(6.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, ShopDivider)
-                        // Make edit button slightly more subtle if needed, but standard is fine
                     ) {
                         Icon(
                             Icons.Default.Edit,
