@@ -54,9 +54,9 @@ import androidx.compose.ui.unit.sp
 import com.jithu.printerservices.data.AppOrder
 import com.jithu.printerservices.ui.theme.GradientSoftBlue
 import com.jithu.printerservices.ui.theme.GradientSoftLavender
-import com.jithu.printerservices.ui.theme.AccentPrimary as PrimaryAccent
-import com.jithu.printerservices.ui.theme.TextTertiary
-import com.jithu.printerservices.ui.theme.TextPrimary
+import com.jithu.printerservices.ui.theme.ShopPrimary as PrimaryAccent
+import com.jithu.printerservices.ui.theme.ShopTextSecondary as TextTertiary
+import com.jithu.printerservices.ui.theme.ShopTextPrimary as TextPrimary
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.compose.material3.DatePicker
@@ -76,6 +76,7 @@ fun OrderEditBottomSheet(
     var description by remember { mutableStateOf(order?.description ?: "") }
     var quantity by remember { mutableStateOf(order?.quantity?.toString() ?: "1") }
     var amount by remember { mutableStateOf(order?.amount?.toString() ?: "") }
+    var initialPaid by remember { mutableStateOf("") }
     var doubleSided by remember { mutableStateOf(order?.doubleSided ?: true) }
     var spiral by remember { mutableStateOf(order?.spiral ?: false) }
     var dueDate by remember { mutableStateOf(order?.dueDate ?: "") }
@@ -234,7 +235,7 @@ fun OrderEditBottomSheet(
                     TextField(
                         value = amount,
                         onValueChange = { if (it.isEmpty() || it.toDoubleOrNull() != null) amount = it },
-                        label = { Text("Amount (₹)") },
+                        label = { Text("Total (₹)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
                         colors = TextFieldDefaults.colors(
@@ -245,6 +246,25 @@ fun OrderEditBottomSheet(
                             cursorColor = PrimaryAccent
                         ),
                         modifier = Modifier.weight(1f)
+                    )
+                }
+
+                // Initial Payment Field
+                if (!isEditing) {
+                    TextField(
+                        value = initialPaid,
+                        onValueChange = { if (it.isEmpty() || it.toDoubleOrNull() != null) initialPaid = it },
+                        label = { Text("Initial Payment (₹) - Optional") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            cursorColor = PrimaryAccent
+                        ),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -342,11 +362,12 @@ fun OrderEditBottomSheet(
                                 description = description.ifBlank { null },
                                 quantity = quantity.toIntOrNull() ?: 1,
                                 amount = amount.toDoubleOrNull() ?: 0.0,
+                                paidAmount = if (isEditing) order?.paidAmount ?: 0.0 else (initialPaid.toDoubleOrNull() ?: 0.0),
                                 doubleSided = doubleSided,
                                 spiral = spiral,
                                 dueDate = dueDate,
                                 addedTime = order?.addedTime ?: "",
-                                amountReceived = order?.amountReceived ?: false,
+                                amountReceived = order?.amountReceived ?: false, // Check logic elsewhere
                                 completed = order?.completed ?: false
                             )
                             onSave(newOrder)

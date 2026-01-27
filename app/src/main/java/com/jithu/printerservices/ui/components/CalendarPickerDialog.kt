@@ -46,9 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.jithu.printerservices.ui.theme.GradientSoftBlue
-import com.jithu.printerservices.ui.theme.GradientSoftLavender
-import com.jithu.printerservices.ui.theme.PrimaryAccent
+import com.jithu.printerservices.ui.theme.ShopPrimary
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -199,14 +197,14 @@ fun CalendarPickerDialog(
                                                     Modifier
                                                         .background(
                                                             brush = Brush.linearGradient(
-                                                                colors = GradientSoftBlue
+                                                                colors = listOf(ShopPrimary, ShopPrimary.copy(alpha = 0.7f))
                                                             ),
                                                             shape = CircleShape
                                                         )
                                                 } else if (isToday) {
                                                     Modifier
                                                         .background(
-                                                            color = PrimaryAccent.copy(alpha = 0.15f),
+                                                            color = ShopPrimary.copy(alpha = 0.15f),
                                                             shape = CircleShape
                                                         )
                                                 } else {
@@ -283,7 +281,7 @@ fun CalendarPickerDialog(
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = PrimaryAccent,
+                                containerColor = ShopPrimary,
                                 contentColor = Color.White
                             )
                         ) {

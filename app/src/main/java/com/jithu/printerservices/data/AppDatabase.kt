@@ -20,11 +20,12 @@ data class AppOrder(
     val description: String?,
     val quantity: Int,
     val amount: Double,
+    val paidAmount: Double = 0.0, // New field for partial payments
     val doubleSided: Boolean = true,
     val spiral: Boolean,
     val dueDate: String,
     val addedTime: String,
-    val amountReceived: Boolean = false,
+    val amountReceived: Boolean = false, // Kept for backward compat/logic, but paidAmount is primary now
     val completed: Boolean = false
 )
 
@@ -63,7 +64,7 @@ interface PinDao {
 }
 
 // Database
-@Database(entities = [AppOrder::class, PinConfig::class], version = 2, exportSchema = false)
+@Database(entities = [AppOrder::class, PinConfig::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun orderDao(): OrderDao
     abstract fun pinDao(): PinDao

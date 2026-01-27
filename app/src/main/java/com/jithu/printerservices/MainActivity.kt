@@ -95,12 +95,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.RepeatMode
 import kotlinx.coroutines.launch
-import com.jithu.printerservices.ui.theme.AccentPrimary
-import com.jithu.printerservices.ui.theme.SurfaceBackground
+import com.jithu.printerservices.ui.theme.ShopTheme
+import com.jithu.printerservices.ui.theme.ShopBackground
+import com.jithu.printerservices.ui.theme.ShopPrimary
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.jithu.printerservices.ui.theme.AccentPrimary
-import com.jithu.printerservices.ui.theme.SurfaceBackground
 
 private const val DASHBOARD_PIN = "407345"
 
@@ -113,6 +112,29 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        
+        // Optimize for Smoothness (120Hz support)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            window.let { w ->
+                val display = w.context.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(android.view.Display.DEFAULT_DISPLAY)
+                val modes = display.supportedModes
+                // Find mode with highest refresh rate (e.g., 120Hz)
+                val maxMode = modes.maxByOrNull { it.refreshRate }
+                maxMode?.let {
+                    val params = w.attributes
+                    params.preferredDisplayModeId = it.modeId
+                    w.attributes = params
+                }
+            }
+        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val modes = window.windowManager.defaultDisplay.supportedModes
+            val maxMode = modes.maxByOrNull { it.refreshRate }
+            maxMode?.let {
+                val params = window.attributes
+                params.preferredRefreshRate = it.refreshRate
+                window.attributes = params
+            }
+        }
         // Schedule the nightly notification for pending orders
         val workManager = WorkManager.getInstance(applicationContext)
         val now = java.time.LocalDateTime.now()
@@ -132,9 +154,18 @@ class MainActivity : ComponentActivity() {
         )
         db = Room.databaseBuilder(applicationContext, AppDatabase::class.java, "jvs-db")
             .addMigrations(
-                // Migration from version 1 to 2: No schema changes, just version bump
-                androidx.room.migration.Migration(1, 2) {
-                    // No changes needed - schema is identical
+                object : androidx.room.migration.Migration(1, 2) {
+                    override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        // V1->V2 was identical schema
+                    }
+                },
+                object : androidx.room.migration.Migration(2, 3) {
+                    override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        // Add paidAmount column
+                        database.execSQL("ALTER TABLE AppOrder ADD COLUMN paidAmount REAL NOT NULL DEFAULT 0.0")
+                        // Initialize paidAmount for existing 'amountReceived' orders
+                        database.execSQL("UPDATE AppOrder SET paidAmount = amount WHERE amountReceived = 1")
+                    }
                 }
             )
             .build()
@@ -209,11 +240,17 @@ fun MainContent(db: AppDatabase) {
         requireDashboardUnlock = false
     }
 
-    fun onToggleAmountReceived(order: AppOrder) {
+    fun onUpdatePayment(order: AppOrder, newPaidAmount: Double) {
         scope.launch {
-            db.orderDao().update(order.copy(amountReceived = !order.amountReceived))
+            val isPaid = newPaidAmount >= order.amount
+            db.orderDao().update(order.copy(paidAmount = newPaidAmount, amountReceived = isPaid))
             refreshOrders()
         }
+    }
+
+    fun onToggleAmountReceived(order: AppOrder) {
+        // Legacy toggle for compatibility or quick action if needed
+        onUpdatePayment(order, if (!order.amountReceived) order.amount else 0.0)
     }
 
     fun onToggleCompleted(order: AppOrder) {
@@ -255,12 +292,13 @@ fun MainContent(db: AppDatabase) {
         }
     }
 
-        JPSTheme(darkTheme = false) {
+    ShopTheme {
+
         val backgroundBrush = remember {
             Brush.verticalGradient(
                 colors = listOf(
-                    SurfaceBackground,
-                    SurfaceBackground.copy(alpha = 0.95f)
+                    ShopBackground,
+                    ShopBackground.copy(alpha = 0.95f)
                 )
             )
         }
@@ -362,6 +400,7 @@ fun MainContent(db: AppDatabase) {
                                 OrderListScreen(
                                     orders = orders,
                                     onToggleAmountReceived = { onToggleAmountReceived(it) },
+                                    onUpdatePayment = { o, amt -> onUpdatePayment(o, amt) },
                                     onToggleCompleted = { onToggleCompleted(it) },
                                     onEditOrder = { onEditOrder(it) },
                                     onDeleteOrder = { onDeleteOrder(it) },
@@ -454,7 +493,7 @@ fun AnimatedFAB(onClick: () -> Unit) {
                 contentDescription = "Add new order"
             },
         shape = CircleShape,
-        containerColor = AccentPrimary,
+        containerColor = ShopPrimary,
         contentColor = Color.White,
         elevation = FloatingActionButtonDefaults.elevation(
             defaultElevation = 8.dp,
@@ -575,7 +614,7 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
-    JPSTheme {
+    ShopTheme {
         Greeting("Android")
     }
 }
