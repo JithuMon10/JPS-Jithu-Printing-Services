@@ -15,10 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jithu.printerservices.data.AppOrder
 import com.jithu.printerservices.ui.components.DebtAlertBanner
-import com.jithu.printerservices.ui.components.OrderCard
+import com.jithu.printerservices.ui.components.WorkTicketCard
 import com.jithu.printerservices.ui.components.RevenueCardsRow
-import com.jithu.printerservices.ui.theme.TextPrimary
-import com.jithu.printerservices.ui.theme.TextSecondary
+import com.jithu.printerservices.ui.theme.ShopTextPrimary
+import com.jithu.printerservices.ui.theme.ShopTextSecondary
 
 @Composable
 fun DashboardScreen(
@@ -27,6 +27,7 @@ fun DashboardScreen(
     totalOrders: Int,
     pendingOrders: Int,
     recentOrders: List<AppOrder>,
+    onEditOrder: (AppOrder) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -64,7 +65,7 @@ fun DashboardScreen(
             style = androidx.compose.ui.text.TextStyle(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextPrimary
+                color = ShopTextPrimary
             ),
             modifier = Modifier.padding(bottom = 12.dp)
         )
@@ -74,18 +75,17 @@ fun DashboardScreen(
                 text = "No recent orders",
                 style = androidx.compose.ui.text.TextStyle(
                     fontSize = 14.sp,
-                    color = TextSecondary
+                    color = ShopTextSecondary
                 )
             )
         } else {
             // Show only top 5 recent orders for dashboard
             recentOrders.take(5).forEach { order ->
-                OrderCard(
+                WorkTicketCard(
                     order = order,
-                    onToggleAmountReceived = { },
-                    onToggleCompleted = { },
-                    onEdit = { },
-                    onDelete = { },
+                    onEdit = { onEditOrder(order) },
+                    onToggleComplete = { /* Read only or requires nav */ },
+                    onAddPayment = { /* Read only in dashboard for now */ },
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }

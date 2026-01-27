@@ -13,7 +13,9 @@ import com.jithu.printerservices.data.AppOrder
 import com.jithu.printerservices.ui.components.WorkTicketCard
 import com.jithu.printerservices.ui.components.PaymentDialog
 import com.jithu.printerservices.ui.theme.ShopBackground
+import com.jithu.printerservices.ui.theme.ShopPrimary
 import com.jithu.printerservices.ui.theme.ShopTextSecondary
+import androidx.compose.ui.Alignment
 
 @Composable
 fun OrderListScreen(
@@ -37,22 +39,31 @@ fun OrderListScreen(
         }
     }
 
-    // Grouping
-    val activeWork = remember(filteredOrders) { filteredOrders.filter { !it.completed }.sortedBy { it.dueDate } }
-    val collections = remember(filteredOrders) { filteredOrders.filter { it.completed && it.paidAmount < it.amount } }
-    val archive = remember(filteredOrders) { filteredOrders.filter { it.completed && it.paidAmount >= it.amount }.sortedByDescending { it.id } }
+    // Grouping: Simpler "Active Attention" vs "Archive"
+    val attentionNeeded = remember(filteredOrders) { 
+        filteredOrders.filter { !it.completed || it.paidAmount < it.amount }
+                      .sortedBy { it.dueDate } // Sort by urgency
+    }
+    val archive = remember(filteredOrders) { 
+        filteredOrders.filter { it.completed && it.paidAmount >= it.amount }
+                      .sortedByDescending { it.id } // Newest first
+    }
 
     Box(modifier = Modifier.fillMaxSize().background(ShopBackground)) {
         LazyColumn(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Active Work
-            if (activeWork.isNotEmpty()) {
+            // 1. Active / Attention Needed
+            if (attentionNeeded.isNotEmpty()) {
                 item {
-                    SectionHeader("Active Work (${activeWork.size})")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SectionHeader("Active Orders")
+                        Spacer(Modifier.width(8.dp))
+                        Badge(containerColor = ShopPrimary) { Text("${attentionNeeded.size}") }
+                    }
                 }
-                items(activeWork, key = { it.id }) { order ->
+                items(attentionNeeded, key = { it.id }) { order ->
                     WorkTicketCard(
                         order = order,
                         onEdit = { onEditOrder(order) },
@@ -60,38 +71,24 @@ fun OrderListScreen(
                         onAddPayment = { showPaymentDialogFor = order }
                     )
                 }
-            } else if (searchQuery.isBlank() && collections.isEmpty() && archive.isEmpty()) {
+            } else if (searchQuery.isBlank() && archive.isEmpty()) {
                  item {
-                    Text("No orders yet.", modifier = Modifier.padding(16.dp))
+                    Text("No orders pending.", modifier = Modifier.padding(16.dp), color = ShopTextSecondary)
                 }
             }
 
-            // 2. Collections (Money Pending)
-            if (collections.isNotEmpty()) {
-                item {
-                    SectionHeader("Collections / Pending Payment (${collections.size})")
-                }
-                items(collections, key = { it.id }) { order ->
-                    WorkTicketCard(
-                        order = order,
-                        onEdit = { onEditOrder(order) },
-                        onToggleComplete = { onToggleCompleted(order) },
-                        onAddPayment = { showPaymentDialogFor = order }
-                    )
-                }
-            }
-
-            // 3. Archive
+            // 2. Archive (Completed & Paid)
             if (archive.isNotEmpty()) {
                 item {
-                    SectionHeader("Completed & Paid", isMuted = true)
+                    Spacer(Modifier.height(16.dp))
+                    SectionHeader("Completed History", isMuted = true)
                 }
                 items(archive, key = { it.id }) { order ->
                     WorkTicketCard(
                         order = order,
-                        onEdit = { onEditOrder(order) },
+                        onEdit = { onEditOrder(order) }, // Edit still allowed? user said "No edit order feature" but also "Reopen work should exist". Card hides edit. We pass it but card ignores it on click.
                         onToggleComplete = { onToggleCompleted(order) },
-                        onAddPayment = { /* Already paid, maybe show history later */ }
+                        onAddPayment = { /* Already paid */ }
                     )
                 }
             }

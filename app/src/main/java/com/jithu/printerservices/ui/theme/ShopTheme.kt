@@ -7,31 +7,31 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 
-// Functional "Shop" Colors
-val ShopPrimary = Color(0xFF2196F3) // Reliable Blue
-val ShopBackground = Color(0xFFF5F5F5) // Clean White/Grey
+// Functional "Shop" Colors - Professional & Calm
+val ShopPrimary = Color(0xFF2563EB) // Professional Blue (Inter/Tailwind blue-600)
+val ShopBackground = Color(0xFFF1F5F9) // Slate-100 (Calm Grey)
 val ShopSurface = Color(0xFFFFFFFF)
-val ShopSuccess = Color(0xFF4CAF50) // Paid/Done
-val ShopWarning = Color(0xFFFF9800) // Pending/Due Soon
-val ShopError = Color(0xFFF44336) // Unpaid
-val ShopTextPrimary = Color(0xFF212121) // High Contrast Black
-val ShopTextSecondary = Color(0xFF757575) // Muted Grey
-val ShopDivider = Color(0xFFE0E0E0)
+val ShopSuccess = Color(0xFF10B981) // Emerald-500 (Calm Green)
+val ShopWarning = Color(0xFFF59E0B) // Amber-500
+val ShopDestructive = Color(0xFFEF4444) // Red-500
+val ShopTextPrimary = Color(0xFF0F172A) // Slate-900
+val ShopTextSecondary = Color(0xFF64748B) // Slate-500
+val ShopDivider = Color(0xFFE2E8F0) // Slate-200
 
 private val ShopColorScheme = lightColorScheme(
     primary = ShopPrimary,
     onPrimary = Color.White,
-    secondary = ShopWarning,
-    onSecondary = Color.Black,
-    tertiary = ShopError,
-    onTertiary = Color.White,
+    secondary = ShopTextSecondary,
+    onSecondary = Color.White,
+    tertiary = ShopWarning,
     background = ShopBackground,
     onBackground = ShopTextPrimary,
     surface = ShopSurface,
     onSurface = ShopTextPrimary,
-    surfaceVariant = Color(0xFFEEEEEE),
+    surfaceVariant = ShopBackground,
     onSurfaceVariant = ShopTextSecondary,
-    outline = ShopDivider
+    outline = ShopDivider,
+    error = ShopDestructive
 )
 
 @Composable

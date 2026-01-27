@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jithu.printerservices.ui.theme.AccentWarning
-import com.jithu.printerservices.ui.theme.TextPrimary
+import com.jithu.printerservices.ui.theme.ShopWarning
+import com.jithu.printerservices.ui.theme.ShopTextPrimary
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -39,7 +39,7 @@ fun DebtAlertBanner(
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(AccentWarning.copy(alpha = 0.1f))
+                .background(ShopWarning.copy(alpha = 0.1f))
                 .clickable { onClick() }
         ) {
             Row(
@@ -51,20 +51,20 @@ fun DebtAlertBanner(
                 Box(
                     modifier = Modifier
                         .width(4.dp)
-                        .background(AccentWarning)
+                        .background(ShopWarning)
                         .align(Alignment.CenterVertically)
                 )
                 
                 Icon(
                     imageVector = Icons.Default.Warning,
                     contentDescription = null,
-                    tint = AccentWarning,
+                    tint = ShopWarning,
                     modifier = Modifier.padding(horizontal = 12.dp).size(20.dp)
                 )
                 
                 Text(
                     text = "₹${formatCurrencyNoSymbol(pendingAmount)} pending from $pendingCount customers",
-                    color = TextPrimary,
+                    color = ShopTextPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )

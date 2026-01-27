@@ -3,6 +3,7 @@ package com.jithu.printerservices.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -10,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,169 +25,213 @@ fun WorkTicketCard(
     order: AppOrder,
     onEdit: () -> Unit,
     onToggleComplete: () -> Unit,
-    onAddPayment: () -> Unit
+    onAddPayment: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    // 1. Status Logic
     val isPaid = order.paidAmount >= order.amount
-    val isPartial = order.paidAmount > 0 && !isPaid
-    val dueAmount = order.amount - order.paidAmount
+    val isPendingWork = !order.completed
+    val needsAttention = isPendingWork || !isPaid
+    
+    val currentDue = order.amount - order.paidAmount
 
-    val statusColor = if (order.completed) ShopSuccess else ShopWarning
-    val paymentColor = if (isPaid) ShopSuccess else if (isPartial) ShopWarning else ShopError
-
-    ElevatedCard(
-        modifier = Modifier
+    // 2. Colors & Styles
+    val cardBg = ShopSurface
+    val accentColor = ShopPrimary
+    
+    Card(
+        modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .clickable { onEdit() },
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(8.dp)
+            .padding(vertical = 6.dp),
+        shape = RoundedCornerShape(8.dp), // Slightly sharper as per modern look
+        colors = CardDefaults.cardColors(containerColor = cardBg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        // No border, relying on shadow and left accent
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min) // Match height of children
-        ) {
-            // Status Strip
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(6.dp)
-                    .background(statusColor)
-            )
+        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+            // Left Accent Strip
+            if (needsAttention) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(4.dp)
+                        .background(accentColor)
+                )
+            } else {
+                Spacer(modifier = Modifier.width(4.dp)) // Maintain alignment
+            }
 
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(12.dp)
+                    .padding(16.dp)
             ) {
-                // Customer Name & Qty
+                // -- Header: Name + Done Status --
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
-                    Text(
-                        text = order.customer,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    
-                    // Qty Badge
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(4.dp)
-                    ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${order.quantity}",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            text = order.customer,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            ),
+                            color = ShopTextPrimary
                         )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // File/Desc
-                if (!order.fileName.isNullOrBlank() || !order.description.isNullOrBlank()) {
-                    Text(
-                        text = order.fileName ?: order.description ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.Gray,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Attributes Icons
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Double/Single Sided
-                    Icon(
-                        imageVector = if (order.doubleSided) Icons.Default.FileCopy else Icons.Default.InsertDriveFile,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (order.doubleSided) "2-Side" else "1-Side",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    // Spiral
-                    if (order.spiral) {
-                        Icon(
-                            imageVector = Icons.Default.Album, // Closest to spiral binding
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = Color.Gray
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
+                        // Job Details
+                        val details = buildString {
+                            if (order.fileName != null) append("${order.fileName} • ")
+                            append("${order.quantity} copies")
+                            if (order.description != null) append(" • ${order.description}")
+                        }
                         Text(
-                            text = "Spiral",
+                            text = details,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.Gray
+                            color = ShopTextSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    
+                    if (!isPendingWork) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                tint = ShopTextSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Done",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ShopTextSecondary
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // -- Financials --
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isPaid) {
+                        Text(
+                            text = "₹${order.amount.toInt()}",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = ShopTextSecondary.copy(alpha = 0.7f) // Muted if settled
+                            )
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "settled",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ShopTextSecondary.copy(alpha = 0.7f)
+                        )
+                    } else {
+                        // Big Due Amount
+                        Text(
+                            text = "₹${currentDue.toInt()}",
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = ShopTextPrimary
+                            )
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "remaining",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = ShopTextSecondary
                         )
                     }
                 }
-            }
-
-            // Actions Column
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(80.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-                verticalArrangement = Arrangement.SpaceEvenly,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Work Status Button
-                IconButton(onClick = onToggleComplete) {
-                    Icon(
-                        imageVector = if (order.completed) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                        contentDescription = "Toggle Complete",
-                        tint = statusColor,
-                        modifier = Modifier.size(32.dp)
+                
+                // Paid vs Total Subtext
+                if (!isPaid) {
+                    Text(
+                        text = "₹${order.paidAmount.toInt()} paid of ₹${order.amount.toInt()}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ShopTextSecondary,
+                        modifier = Modifier.padding(top = 2.dp)
                     )
                 }
 
-                Divider(modifier = Modifier.padding(horizontal = 12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Payment Button
-                if (isPaid) {
-                     Icon(
-                        imageVector = Icons.Default.AttachMoney,
-                        contentDescription = "Fully Paid",
-                        tint = ShopSuccess,
-                        modifier = Modifier.size(24.dp).clickable { onAddPayment() }
-                    )
-                } else {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.clickable { onAddPayment() }
+                // -- Actions --
+                if (isPendingWork) {
+                    // Active Work: [ Mark Complete (Dark) ] [ Edit (Outline) ]
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit, // Quick edit payment
-                            contentDescription = "Edit Payment",
-                            tint = paymentColor,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Button(
+                            onClick = onToggleComplete,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp),
+                            shape = RoundedCornerShape(6.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ShopTextPrimary, // Dark Navy
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(text = "Mark Complete")
+                        }
+
+                        OutlinedIconButton(
+                            onClick = onEdit,
+                            modifier = Modifier
+                                .size(44.dp),
+                            shape = RoundedCornerShape(6.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, ShopDivider)
+                        ) {
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = "Edit",
+                                tint = ShopTextSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                } else {
+                    // Completed Work
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        // Payment Action (if needed)
+                        if (!isPaid) {
+                            OutlinedButton(
+                                onClick = onAddPayment,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(44.dp),
+                                shape = RoundedCornerShape(6.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, ShopDivider),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = ShopTextPrimary
+                                )
+                            ) {
+                                Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Record Payment")
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
+                        // Reopen Link
                         Text(
-                            text = "₹${dueAmount.toInt()}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = paymentColor
+                            text = "Reopen work",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                            ),
+                            color = ShopTextSecondary,
+                            modifier = Modifier.clickable { onToggleComplete() }
                         )
                     }
                 }

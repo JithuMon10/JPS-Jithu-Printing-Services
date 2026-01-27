@@ -24,12 +24,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jithu.printerservices.ui.theme.AccentPrimary
-import com.jithu.printerservices.ui.theme.AccentSuccess
-import com.jithu.printerservices.ui.theme.SurfaceElevated01
-import com.jithu.printerservices.ui.theme.TextPrimary
-import com.jithu.printerservices.ui.theme.TextSecondary
-import com.jithu.printerservices.ui.theme.TextTertiary
+// Imports updated
+import com.jithu.printerservices.ui.theme.ShopPrimary
+import com.jithu.printerservices.ui.theme.ShopSuccess
+import com.jithu.printerservices.ui.theme.ShopSurface
+import com.jithu.printerservices.ui.theme.ShopTextPrimary
+import com.jithu.printerservices.ui.theme.ShopTextSecondary
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -77,7 +77,7 @@ private fun RevenueCard(
 
     Card(
         modifier = modifier.height(140.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceElevated01),
+        colors = CardDefaults.cardColors(containerColor = ShopSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -88,7 +88,7 @@ private fun RevenueCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .background(AccentPrimary.copy(alpha = 0.5f))
+                        .background(ShopPrimary.copy(alpha = 0.5f))
                         .align(androidx.compose.ui.Alignment.TopCenter)
                 )
             } else {
@@ -96,7 +96,7 @@ private fun RevenueCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .background(AccentSuccess.copy(alpha = 0.5f))
+                        .background(ShopSuccess.copy(alpha = 0.5f))
                          .align(androidx.compose.ui.Alignment.TopCenter)
                 )
             }
@@ -109,7 +109,7 @@ private fun RevenueCard(
                 Text(
                     text = title.uppercase(),
                     style = androidx.compose.ui.text.TextStyle(
-                        color = TextTertiary,
+                        color = ShopTextSecondary,
                         fontSize = 12.sp,
                         letterSpacing = 0.5.sp,
                         fontWeight = FontWeight.Bold
@@ -120,7 +120,7 @@ private fun RevenueCard(
                 Text(
                     text = formatCurrency(animatedAmount.toDouble()),
                     style = androidx.compose.ui.text.TextStyle(
-                        color = TextPrimary,
+                        color = ShopTextPrimary,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -132,7 +132,7 @@ private fun RevenueCard(
                     if (!isPrimary) {
                          Text(
                             text = "↑",
-                            color = AccentSuccess,
+                            color = ShopSuccess,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -141,7 +141,7 @@ private fun RevenueCard(
                     Text(
                         text = subtitle,
                         style = androidx.compose.ui.text.TextStyle(
-                            color = TextSecondary,
+                            color = ShopTextSecondary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium
                         )

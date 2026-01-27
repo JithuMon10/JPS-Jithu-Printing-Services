@@ -391,7 +391,8 @@ fun MainContent(db: AppDatabase) {
                                         monthRevenue = monthRevenue,
                                         totalOrders = totalOrders,
                                         pendingOrders = pendingOrders,
-                                        recentOrders = orders.sortedByDescending { it.addedTime }
+                                        recentOrders = orders.sortedByDescending { it.addedTime },
+                                        onEditOrder = { onEditOrder(it) }
                                     )
                                 }
                             }
