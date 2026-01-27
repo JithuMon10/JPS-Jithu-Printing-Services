@@ -10,6 +10,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.jithu.printerservices.data.AppOrder
 import com.jithu.printerservices.ui.theme.ShopDivider
 import com.jithu.printerservices.ui.theme.ShopTextPrimary
